@@ -86,6 +86,17 @@ export const sizes = {
   barTrack: 6,
 } as const;
 
+/** Versión clara de la identidad (lienzo "Identidad visual", fondo Claro), para documentos que se imprimen como el PDF del reporte. */
+export const printColors = {
+  paper: '#FFFFFF',
+  ink: '#0B1A23',
+  inkMuted: '#4A5D68',
+  link: '#0E7490',
+  label: '#C2410C',
+  border: '#DCE6EA',
+  rule: '#EEF3F5',
+} as const;
+
 export const letterSpacing = {
   tight: 1,
   label: 1.7,

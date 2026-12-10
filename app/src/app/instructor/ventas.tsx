@@ -1,20 +1,25 @@
 import { router, useFocusEffect } from 'expo-router';
-import { memo, useCallback, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { fetchSalesReport, type CourseSales, type SalesPeriod, type SalesReport } from '@/api/sales';
+import { useAuth } from '@/auth/AuthContext';
 import { Button } from '@/components/Button';
 import { EmptyState } from '@/components/EmptyState';
 import { Icon } from '@/components/Icon';
+import { Notice } from '@/components/Notice';
 import { ErrorState, SkeletonCard } from '@/components/States';
 import { Eyebrow, Title } from '@/components/Typography';
 import { PERIODS, periodLabel, plural } from '@/sales/labels';
 import { FilterChips, SearchField } from '@/sales/SalesFilters';
 import { MonthlyChart, StatCards } from '@/sales/SalesStats';
+import { shareSalesReportPdf } from '@/sales/salesPdf';
 import { useDebouncedValue } from '@/sales/useDebouncedValue';
 import { colors, fonts, fontSizes, radii, sizes, spacing } from '@/theme';
 
 type Status = 'loading' | 'ready' | 'error';
+
+const NOTICE_MS = 4000;
 
 /** H16 · Reporte de ventas: estadísticas, filtro por período, búsqueda y listado por curso. */
 export default function VentasScreen() {
@@ -26,6 +31,31 @@ export default function VentasScreen() {
   const [fetching, setFetching] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const lastRequest = useRef(0);
+  const instructor = useAuth().user?.name ?? '';
+  const [exporting, setExporting] = useState(false);
+  const [exportFailed, setExportFailed] = useState(false);
+
+  // El aviso de error del PDF se oculta solo.
+  useEffect(() => {
+    if (!exportFailed) {
+      return;
+    }
+    const timer = setTimeout(() => setExportFailed(false), NOTICE_MS);
+    return () => clearTimeout(timer);
+  }, [exportFailed]);
+
+  /** Arma el PDF del período elegido y abre la hoja de compartir. */
+  const exportPdf = useCallback(async () => {
+    setExporting(true);
+    setExportFailed(false);
+    try {
+      await shareSalesReportPdf({ period, instructor });
+    } catch {
+      setExportFailed(true);
+    } finally {
+      setExporting(false);
+    }
+  }, [period, instructor]);
 
   /** Pide el reporte; si llega una respuesta de filtros anteriores, se descarta. */
   const load = useCallback(async () => {
@@ -73,7 +103,25 @@ export default function VentasScreen() {
           <Eyebrow>Instructor</Eyebrow>
           <Title>Ventas</Title>
         </View>
-        {fetching && status === 'ready' ? <ActivityIndicator color={colors.cyan} accessibilityLabel="Actualizando" /> : null}
+        <View style={styles.headingActions}>
+          {fetching && status === 'ready' ? <ActivityIndicator color={colors.cyan} accessibilityLabel="Actualizando" /> : null}
+          {status === 'ready' ? (
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel={exporting ? 'Generando el PDF' : 'Descargar el reporte en PDF'}
+              accessibilityState={{ disabled: exporting, busy: exporting }}
+              disabled={exporting}
+              onPress={exportPdf}
+              style={({ pressed }) => [styles.pdfButton, exporting && styles.pdfButtonBusy, pressed && styles.pdfButtonPressed]}>
+              {exporting ? (
+                <ActivityIndicator size="small" color={colors.cyan} />
+              ) : (
+                <Icon name="download" color={colors.cyan} size={20} />
+              )}
+              <Text style={[styles.pdfLabel, exporting && styles.pdfLabelBusy]}>{exporting ? 'Generando…' : 'PDF'}</Text>
+            </Pressable>
+          ) : null}
+        </View>
       </View>
       <FilterChips label="Período" options={PERIODS} value={period} onChange={setPeriod} />
       {status === 'ready' && summary ? (
@@ -127,22 +175,29 @@ export default function VentasScreen() {
     );
 
   return (
-    <FlatList
-      style={styles.root}
-      data={status === 'ready' ? (report?.courses ?? []) : []}
-      keyExtractor={(course) => course.slug}
-      renderItem={({ item }) => <CourseSalesRow course={item} topTotal={topTotal} onPress={openCourse} />}
-      ListHeaderComponent={header}
-      ListEmptyComponent={empty}
-      ItemSeparatorComponent={Separator}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      refreshing={refreshing}
-      onRefresh={() => {
-        setRefreshing(true);
-        load();
-      }}
-    />
+    <View style={styles.root}>
+      <FlatList
+        style={styles.root}
+        data={status === 'ready' ? (report?.courses ?? []) : []}
+        keyExtractor={(course) => course.slug}
+        renderItem={({ item }) => <CourseSalesRow course={item} topTotal={topTotal} onPress={openCourse} />}
+        ListHeaderComponent={header}
+        ListEmptyComponent={empty}
+        ItemSeparatorComponent={Separator}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        refreshing={refreshing}
+        onRefresh={() => {
+          setRefreshing(true);
+          load();
+        }}
+      />
+      {exportFailed ? (
+        <View style={styles.notice}>
+          <Notice type="error" message="No pudimos generar el PDF. Revisa tu conexión e inténtalo otra vez." />
+        </View>
+      ) : null}
+    </View>
   );
 }
 
@@ -206,6 +261,42 @@ const styles = StyleSheet.create({
   },
   headingText: {
     gap: spacing.xs,
+  },
+  headingActions: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.md,
+  },
+  pdfButton: {
+    minHeight: sizes.touch,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    paddingHorizontal: spacing.md + 2,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.control,
+  },
+  pdfButtonBusy: {
+    borderColor: colors.border,
+    backgroundColor: colors.surface,
+  },
+  pdfButtonPressed: {
+    borderColor: colors.cyan,
+  },
+  pdfLabel: {
+    fontFamily: fonts.bodySemiBold,
+    fontSize: fontSizes.body,
+    color: colors.snow,
+  },
+  pdfLabelBusy: {
+    color: colors.textMuted,
+  },
+  notice: {
+    position: 'absolute',
+    left: spacing.screen,
+    right: spacing.screen,
+    bottom: spacing.lg,
   },
   sectionTitle: {
     marginTop: spacing.xs,

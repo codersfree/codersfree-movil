@@ -27,6 +27,7 @@ const ICONS = {
   close: require('@/assets/icons/close.svg'),
   courses: require('@/assets/icons/courses.svg'),
   sales: require('@/assets/icons/sales.svg'),
+  download: require('@/assets/icons/download.svg'),
 } as const;
 
 export type IconName = keyof typeof ICONS;

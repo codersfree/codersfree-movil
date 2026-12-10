@@ -22,4 +22,6 @@ H16 (ver product-backlog.md).
 |---|---|---|---|
 | T17 | Diseño: reporte de ventas, ventas de un curso y sin ventas en el período | 0.2 | [x] |
 | T18 | Construcción: API del reporte (totales, ventas por mes, por curso) y de las ventas de un curso (paginadas, con filtros), permisos y seeder de ventas; app con la pestaña Ventas y la pantalla de ventas de un curso (FlatList, gráfico de barras con Views, búsqueda con retardo) | 0.8 | [x] |
-| T19 | Revisión de H16 y PR | 0.2 | [ ] |
+| T20 | Diseño: botón PDF en el reporte, generando, error y el documento PDF | 0.1 | [x] |
+| T21 | Construcción: app arma el PDF del reporte del período con expo-print y lo comparte con expo-sharing (sin cambios en la API) | 0.3 | [x] |
+| T19 | Revisión de H16 y PR | 0.2 | [x] |
