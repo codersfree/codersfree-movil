@@ -52,7 +52,9 @@
         {
           "color": "#FF8A3D"
         }
-      ]
+      ],
+      "expo-sharing",
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true,

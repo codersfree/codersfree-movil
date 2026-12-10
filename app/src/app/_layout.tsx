@@ -67,6 +67,7 @@ function RootNavigator({ fontsLoaded }: { fontsLoaded: boolean }) {
         <Stack.Screen name="instructor" />
         <Stack.Screen name="panel/curso/[slug]" />
         <Stack.Screen name="panel/temario/[slug]" />
+        <Stack.Screen name="panel/ventas/[slug]" />
       </Stack.Protected>
 
       <Stack.Protected guard={!user}>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\CourseController;
 use App\Http\Controllers\Api\V1\InstructorCategoryController;
 use App\Http\Controllers\Api\V1\InstructorCourseController;
 use App\Http\Controllers\Api\V1\InstructorLessonController;
+use App\Http\Controllers\Api\V1\InstructorSalesController;
 use App\Http\Controllers\Api\V1\InstructorSectionController;
 use App\Http\Controllers\Api\V1\LessonProgressController;
 use App\Http\Controllers\Api\V1\MyCourseController;
@@ -57,6 +58,9 @@ Route::prefix('v1')->group(function () {
             Route::post('sections/{section}/lessons', [InstructorLessonController::class, 'store'])->name('lessons.store');
             Route::put('lessons/{lesson}', [InstructorLessonController::class, 'update'])->name('lessons.update');
             Route::delete('lessons/{lesson}', [InstructorLessonController::class, 'destroy'])->name('lessons.destroy');
+
+            Route::get('sales', [InstructorSalesController::class, 'index'])->name('sales.index');
+            Route::get('courses/{course}/sales', [InstructorSalesController::class, 'course'])->name('sales.course');
         });
     });
 });

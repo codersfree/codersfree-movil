@@ -30,6 +30,8 @@ class RolesAndPermissionsSeeder extends Seeder
         'instructor.lessons.store',
         'instructor.lessons.update',
         'instructor.lessons.destroy',
+        'instructor.sales.index',
+        'instructor.sales.course',
     ];
 
     /**

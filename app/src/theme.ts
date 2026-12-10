@@ -71,6 +71,7 @@ export const sizes = {
   tabBar: 72,
   avatar: 120,
   avatarBadge: 40,
+  avatarSmall: 36,
   preview: 280,
   icon: 24,
   coverThumbWidth: 104,
@@ -81,6 +82,19 @@ export const sizes = {
   textarea: 104,
   chip: 40,
   bottomBar: 88,
+  chart: 96,
+  barTrack: 6,
+} as const;
+
+/** Versión clara de la identidad (lienzo "Identidad visual", fondo Claro), para documentos que se imprimen como el PDF del reporte. */
+export const printColors = {
+  paper: '#FFFFFF',
+  ink: '#0B1A23',
+  inkMuted: '#4A5D68',
+  link: '#0E7490',
+  label: '#C2410C',
+  border: '#DCE6EA',
+  rule: '#EEF3F5',
 } as const;
 
 export const letterSpacing = {

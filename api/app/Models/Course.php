@@ -92,6 +92,14 @@ class Course extends Model
         return $this->belongsToMany(User::class, 'enrollments')->withTimestamps();
     }
 
+    /**
+     * @return HasMany<Order, $this>
+     */
+    public function orders(): HasMany
+    {
+        return $this->hasMany(Order::class);
+    }
+
     public function isPublished(): bool
     {
         return $this->status === CourseStatus::Published;
