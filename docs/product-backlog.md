@@ -122,9 +122,13 @@ Como alumno, quiero recibir avisos de cursos nuevos.
 - Recibo la notificación aunque la app esté cerrada.
 - Al tocarla, abre el detalle del curso.
 
-**H16 · Resumen de ventas** (Después) · Temas: C1, C5, C11
-Como instructor, quiero ver cuántos alumnos y cuánto he vendido por curso.
-- Muestra totales y una lista por curso.
+**H16 · Reporte de ventas** (Sprint 2, pedido del Avance 3 · Módulo de Reportes o Consultas) · Temas: C1, C2, C4, C5, C11
+Como instructor, quiero ver cuánto he vendido y a quién, para saber cómo van mis cursos.
+- Estadísticas: total vendido en soles, número de ventas pagadas y alumnos, y un gráfico de ventas por mes.
+- Filtro por período: este mes, 3 meses, este año o todo.
+- Búsqueda de cursos por título y listado por curso con sus ventas, alumnos y monto.
+- Al tocar un curso, listado de sus ventas (alumno, fecha, monto y estado), con búsqueda por alumno y filtro por estado (pagadas, pendientes, rechazadas).
+- Los totales cuentan solo ventas pagadas. Si no hay ventas en el período, lo avisa y ofrece Ver todo.
 
 ## Temas cubiertos
 | Tema | Historias MVP |

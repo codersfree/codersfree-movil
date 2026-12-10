@@ -71,6 +71,7 @@ export const sizes = {
   tabBar: 72,
   avatar: 120,
   avatarBadge: 40,
+  avatarSmall: 36,
   preview: 280,
   icon: 24,
   coverThumbWidth: 104,
@@ -81,6 +82,8 @@ export const sizes = {
   textarea: 104,
   chip: 40,
   bottomBar: 88,
+  chart: 96,
+  barTrack: 6,
 } as const;
 
 export const letterSpacing = {
